@@ -5,6 +5,7 @@ import com.sce.auth.AuthService;
 import com.sce.core.EvaluationRecord;
 import com.sce.core.EvaluationRequest;
 import com.sce.engine.InteractiveSession;
+import com.sce.engine.Language;
 import com.sce.engine.SourceInfo;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -100,7 +101,10 @@ final class RunHandler implements HttpHandler {
         }
         String body = body(exchange);
         String className = JsonUtil.extractStringField(body, "className");
-        if (className == null || !SourceInfo.isIdentifier(className.trim())) {
+        Language language = Language.fromId(JsonUtil.extractStringField(body, "language"));
+        if (language != null) {
+            className = language.fileName;
+        } else if (className == null || !SourceInfo.isIdentifier(className.trim())) {
             error(exchange, 400, "Class name must be a valid Java identifier.");
             return;
         }

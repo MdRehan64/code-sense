@@ -56,6 +56,12 @@
           <div class="panel-head">
             <div class="field-inline">
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <select id="languageSelect" class="class-input" aria-label="Programming language">
+                <option value="java">Java</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+                <option value="python">Python</option>
+              </select>
               <label for="classNameInput">Class</label>
               <input id="classNameInput" type="text" class="class-input" value="Main" spellcheck="false" autocomplete="off" />
               <span class="suffix">.java</span>
@@ -81,7 +87,7 @@
             <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
             <div class="code-wrap">
               <pre class="code-highlight" aria-hidden="true"><code id="highlight"></code></pre>
-              <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Java source code editor"></textarea>
+              <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Source code editor"></textarea>
             </div>
           </div>
 
@@ -102,7 +108,7 @@
               <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
                 <path d="M9 18l6-6-6-6"></path>
               </svg>
-              <p>Write some Java and hit <strong>Evaluate</strong>.<br />Your result will appear right here.</p>
+              <p>Write some code and hit <strong>Evaluate</strong>.<br />Your result will appear right here.</p>
             </div>
           </div>
         </div>

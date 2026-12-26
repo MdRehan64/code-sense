@@ -8,7 +8,7 @@ const CONFIG = {
   // Local files and localhost use your own server; the published site uses Render.
   API_BASE: ["", "localhost", "127.0.0.1"].includes(location.hostname)
     ? "http://localhost:8080/api"
-    : " https://code-sense-imsc.onrender.com/api",
+    : "https://code-sense-imsc.onrender.com/api",
   HEALTH_POLL_MS: 15000,
   HISTORY_LIMIT: 20,
   ANALYTICS_LIMIT: 10000,
@@ -47,6 +47,7 @@ const dom = {
 
   classNameInput: document.getElementById("classNameInput"),
   codeEditor: document.getElementById("codeEditor"),
+  languageSelect: document.getElementById("languageSelect"),
   lineNumbers: document.getElementById("lineNumbers"),
   editorMeta: document.getElementById("editorMeta"),
   resetExampleBtn: document.getElementById("resetExampleBtn"),
@@ -139,7 +140,7 @@ async function request(path, { method = "GET", body, keepalive } = {}) {
 
 const Api = {
   health: () => request("/health"),
-  startRun: (className, sourceCode) => request("/run", { method: "POST", body: { className, sourceCode } }),
+  startRun: (className, sourceCode, language) => request("/run", { method: "POST", body: { className, sourceCode, language } }),
   pollRun: (id, from) => request(`/run/${id}?from=${from}`),
   sendRun: (id, action, body) => request(`/run/${id}/${action}`, { method: "POST", body }),
   recentHistory: async (limit) => (await request(`/history?limit=${limit}`)).evaluations || [],
@@ -316,6 +317,26 @@ function attachCopyHandlers(container, record) {
 }
 
 /* ---------------- Editor ---------------- */
+
+const SAMPLES = {
+  c: '#include <stdio.h>\n\nint main(void) {\n    int n;\n    printf("Enter a number: ");\n    scanf("%d", &n);\n    printf("Square = %d\\n", n * n);\n    return 0;\n}\n',
+  cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cout << "Enter a number: ";\n    cin >> n;\n    cout << "Square = " << n * n << endl;\n}\n',
+  python: 'n = int(input("Enter a number: "))\nprint("Square =", n * n)\n',
+};
+/* what was typed in each language, so switching does not lose it */
+const drafts = {};
+let currentLanguage = "java";
+
+function changeLanguage() {
+  drafts[currentLanguage] = dom.codeEditor.value;
+  currentLanguage = dom.languageSelect.value;
+  dom.codeEditor.value = drafts[currentLanguage] ?? SAMPLES[currentLanguage] ?? EXAMPLE_SOURCE;
+  const isJava = currentLanguage === "java";
+  const suffix = dom.classNameInput.parentElement.querySelector(".suffix");
+  dom.classNameInput.style.display = suffix.style.display = isJava ? "" : "none";
+  dom.classNameInput.parentElement.querySelector('label[for="classNameInput"]').style.display = isJava ? "" : "none";
+  refreshLineNumbers();
+}
 const JAVA_TOKENS = /(\/\/.*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|\b(abstract|boolean|break|byte|case|catch|char|class|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|new|package|private|protected|public|record|return|short|static|super|switch|this|throw|throws|try|var|void|while|true|false|null)\b|\b(\d[\d_.]*[fFdDlL]?)\b|\b([A-Z]\w*)\b|\b([a-z_]\w*)(?=\s*\()/g;
 const TOKEN_CLASSES = ["com", "str", "kw", "num", "type", "fn"];
 
@@ -646,9 +667,10 @@ function createConsole() {
 
 /* Streams output until the program ends, sending each typed line to it. Returns the final record. */
 async function runInConsole(className, sourceCode) {
+  const language = dom.languageSelect.value;
   const view = createConsole();
   view.text.textContent = "Compiling...\n";
-  const { sessionId } = await Api.startRun(className, sourceCode);
+  const { sessionId } = await Api.startRun(className, sourceCode, language);
 
   view.input.addEventListener("keydown", async (e) => {
     if (e.key !== "Enter") return;
@@ -702,7 +724,7 @@ async function runEvaluation() {
 
   try {
     const record = await runInConsole(className, sourceCode);
-    if (record.className) dom.classNameInput.value = record.className;
+    if (record.className && dom.languageSelect.value === "java") dom.classNameInput.value = record.className;
     renderEvaluateResult(record);
     if (record.status === "SUCCESS") Utils.toast("Evaluation completed successfully.", "success");
   } catch (err) {
@@ -871,6 +893,7 @@ function init() {
   ["keyup", "click", "select"].forEach((type) => dom.codeEditor.addEventListener(type, updateCursor));
 
   dom.codeEditor.addEventListener("input", refreshLineNumbers);
+  dom.languageSelect.addEventListener("change", changeLanguage);
   dom.codeEditor.addEventListener("scroll", syncEditorScroll);
   dom.codeEditor.addEventListener("keydown", (e) => {
     if (e.key === "Tab") {

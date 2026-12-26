@@ -111,10 +111,19 @@ public class ExecutionEngine {
             );
         }
 
-        Path workspace = sourceFile.getParent();
-        ProcessBuilder builder = Sandbox.command(workspace, java.util.List.of(
+        return runCompiler(sourceFile, java.util.List.of(
                 jdkTool("javac"), "-J-Xmx256m", "-proc:none", "-encoding", "UTF-8", "-d", ".",
-                sourceFile.getFileName().toString()));
+                sourceFile.getFileName().toString()), COMPILE_TIMEOUT_SECONDS);
+    }
+
+    /** Compiles C or C++, or checks Python syntax. A slow server needs longer for C++ headers. */
+    public CompileResult compile(Path sourceFile, Language language) {
+        return runCompiler(sourceFile, language.compileCommand(), 90L);
+    }
+
+    private CompileResult runCompiler(Path sourceFile, java.util.List<String> command, long timeoutSeconds) {
+        Path workspace = sourceFile.getParent();
+        ProcessBuilder builder = Sandbox.command(workspace, command);
 
         Process process;
         try {
@@ -124,8 +133,7 @@ public class ExecutionEngine {
         } catch (IOException e) {
             throw new EvaluationException(
                 Stage.COMPILE,
-                "Failed to start javac process for '" + sourceFile + "'. " +
-                "Verify that the JDK's javac binary is available on PATH.",
+                "Failed to start " + command.get(0) + " for '" + sourceFile + "'. Is it installed and on PATH?",
                 e
             );
         }
@@ -136,10 +144,10 @@ public class ExecutionEngine {
 
         int exitCode;
         try {
-            if (!process.waitFor(COMPILE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 return new CompileResult(false, "Compilation took longer than "
-                        + COMPILE_TIMEOUT_SECONDS + " seconds and was stopped.");
+                        + timeoutSeconds + " seconds and was stopped.");
             }
             exitCode = process.exitValue();
         } catch (InterruptedException e) {
@@ -329,9 +337,22 @@ public class ExecutionEngine {
             try (var in = Launcher.class.getResourceAsStream("Launcher.class")) {
                 Files.copy(in, launcher);
             }
-            Process process = Sandbox.command(workspace, java.util.List.of(
+            return runLive(workspace, java.util.List.of(
                     jdkTool("java"), "-Xmx256m", "-Dfile.encoding=UTF-8",
-                    "-cp", workspace.toString(), "com.sce.engine.Launcher", className)).start();
+                    "-cp", workspace.toString(), "com.sce.engine.Launcher", className), session);
+        } catch (IOException e) {
+            throw new EvaluationException(Stage.RUNTIME, "Failed to run '" + className + "'.", e);
+        }
+    }
+
+    /** Runs a compiled C/C++ program or a Python script with a live console. */
+    public ExecResult executeInteractive(Path workspace, Language language, InteractiveSession session) {
+        return runLive(workspace, language.runCommand(workspace), session);
+    }
+
+    private ExecResult runLive(Path workspace, java.util.List<String> command, InteractiveSession session) {
+        try {
+            Process process = Sandbox.command(workspace, command).start();
             session.attach(process.getOutputStream());
             StringBuilder errors = new StringBuilder();
             Thread out = pump(process.getInputStream(), session, null);
@@ -367,9 +388,13 @@ public class ExecutionEngine {
                 return new ExecResult(ExecResult.TIMEOUT_EXIT_CODE, stdout,
                         stderr.isEmpty() ? killed : stderr + "\n" + killed);
             }
+            if (stderr.isEmpty() && process.exitValue() > 128) {
+                stderr = "Program crashed (exit code " + process.exitValue()
+                        + (process.exitValue() == 139 ? ", segmentation fault" : "") + ").";
+            }
             return new ExecResult(process.exitValue(), stdout, stderr);
         } catch (IOException e) {
-            throw new EvaluationException(Stage.RUNTIME, "Failed to run '" + className + "'.", e);
+            throw new EvaluationException(Stage.RUNTIME, "Failed to start the program.", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new EvaluationException(Stage.RUNTIME, "Execution was interrupted.", e);

@@ -11,6 +11,7 @@ import com.sce.engine.CompileResult;
 import com.sce.engine.EvaluationException;
 import com.sce.engine.ExecResult;
 import com.sce.engine.ExecutionEngine;
+import com.sce.engine.Language;
 import com.sce.engine.SourceInfo;
 import com.sce.engine.Sandbox;
 import com.sce.engine.Stage;
@@ -446,15 +447,22 @@ public class SystemController {
 
         try {
             // ---- Workspace + source setup ----
-            if (!SourceInfo.isIdentifier(info.className())) {
+            Language language = Language.fromFileName(original.getClassName());
+            if (language == null && !SourceInfo.isIdentifier(info.className())) {
                 throw new IOException("Invalid class name: " + info.className());
             }
-            request = original.withClassName(info.className());
+            if (language == null) {
+                request = original.withClassName(info.className());
+            }
             workspace = fileHandler.createWorkspace();
-            Path sourceFile = fileHandler.writeSource(workspace, request);
+            Path sourceFile = language == null
+                    ? fileHandler.writeSource(workspace, request)
+                    : java.nio.file.Files.writeString(workspace.resolve(language.fileName), request.getSourceCode());
 
             // ---- Compile ----
-            CompileResult compileResult = executionEngine.compile(sourceFile);
+            CompileResult compileResult = language == null
+                    ? executionEngine.compile(sourceFile)
+                    : executionEngine.compile(sourceFile, language);
 
             if (!compileResult.isSuccessful()) {
                 System.out.println("[SystemController] Compilation FAILED for class '"
@@ -484,7 +492,9 @@ public class SystemController {
                     + request.getClassName() + "'. Proceeding to execution...");
 
             // ---- Execute ----
-            ExecResult execResult = request.getSession() == null
+            ExecResult execResult = language != null
+                    ? executionEngine.executeInteractive(workspace, language, request.getSession())
+                    : request.getSession() == null
                     ? executionEngine.execute(workspace, info.qualifiedName(), request.getStdin())
                     : executionEngine.executeInteractive(workspace, info.qualifiedName(), request.getSession());
 

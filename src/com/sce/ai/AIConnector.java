@@ -232,7 +232,7 @@ public class AIConnector {
             case COMPILE:
                 stageFraming =
                         "The code below FAILED TO COMPILE. The text under " +
-                        "'COMPILER OUTPUT' is javac's diagnostic output.";
+                        "'COMPILER OUTPUT' is the compiler's diagnostic output.";
                 break;
 
             case RUNTIME:
@@ -257,7 +257,7 @@ public class AIConnector {
 
         return
                 "You are assisting a second- or third-year Computer Science student " +
-                "debug a Java program. You must NOT rewrite or provide a complete " +
+                "debug a Java, C, C++ or Python program. You must NOT rewrite or provide a complete " +
                 "corrected version of their code. Your job is strictly diagnostic.\n\n" +
 
                 stageFraming + "\n\n" +

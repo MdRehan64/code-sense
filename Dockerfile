@@ -6,6 +6,9 @@ RUN mkdir -p out && find src -name "*.java" > sources.txt && javac -cp lib/sqlit
 
 FROM eclipse-temurin:21-jdk
 WORKDIR /app
+# Compilers and interpreter for C, C++ and Python programs.
+RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ libc6-dev python3 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/out ./out
 COPY --from=builder /app/lib ./lib
 # Postgres driver, used when DATABASE_URL is set.
