@@ -112,7 +112,7 @@ public class ExecutionEngine {
         }
 
         return runCompiler(sourceFile, java.util.List.of(
-                jdkTool("javac"), "-J-Xmx256m", "-proc:none", "-encoding", "UTF-8", "-d", ".",
+                jdkTool("javac"), "-J-Xmx256m", "-J-XX:TieredStopAtLevel=1", "-J-XX:+UseSerialGC", "-proc:none", "-encoding", "UTF-8", "-d", ".",
                 sourceFile.getFileName().toString()), COMPILE_TIMEOUT_SECONDS);
     }
 
@@ -338,7 +338,7 @@ public class ExecutionEngine {
                 Files.copy(in, launcher);
             }
             return runLive(workspace, java.util.List.of(
-                    jdkTool("java"), "-Xmx256m", "-Dfile.encoding=UTF-8",
+                    jdkTool("java"), "-Xmx256m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8",
                     "-cp", workspace.toString(), "com.sce.engine.Launcher", className), session);
         } catch (IOException e) {
             throw new EvaluationException(Stage.RUNTIME, "Failed to run '" + className + "'.", e);

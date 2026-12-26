@@ -174,6 +174,15 @@ public class AIConnector {
                     HttpResponse.BodyHandlers.ofString()
             );
 
+            // The provider is sometimes overloaded for a moment: try once more with the lighter model.
+            if (response.statusCode() == 500 || response.statusCode() == 503) {
+                Thread.sleep(1000);
+                HttpRequest retry = HttpRequest.newBuilder(request, (name, value) -> true)
+                        .uri(URI.create(endpoint.replace("gemini-3.6-flash", "gemini-3.5-flash-lite")))
+                        .build();
+                response = httpClient.send(retry, HttpResponse.BodyHandlers.ofString());
+            }
+
         } catch (HttpTimeoutException e) {
             return AIResponse.unavailable(
                     "AI hint unavailable — request timed out."
