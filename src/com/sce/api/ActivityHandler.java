@@ -72,7 +72,9 @@ final class ActivityHandler implements HttpHandler {
         long millis = Math.min(Long.parseLong(m.group(1)), 300_000);
         try (Connection c = DatabaseManager.getConnection(); PreparedStatement s = c.prepareStatement(
                 "INSERT INTO programming_time (user_id, day, millis) VALUES (?, ?, ?) "
-                        + "ON CONFLICT(user_id, day) DO UPDATE SET millis = MIN(86400000, millis + excluded.millis)")) {
+                        + "ON CONFLICT(user_id, day) DO UPDATE SET millis = "
+                        + "CASE WHEN programming_time.millis + excluded.millis > 86400000 THEN 86400000 "
+                        + "ELSE programming_time.millis + excluded.millis END")) {
             s.setString(1, userId);
             s.setString(2, day.toString());
             s.setLong(3, millis);

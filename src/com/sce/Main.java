@@ -24,7 +24,9 @@ public class Main {
             // Start the existing evaluation worker.
             com.sce.engine.Sandbox.verify();
             com.sce.database.DatabaseManager.initializeDatabase();
-            if (com.sce.engine.Sandbox.ENABLED) {
+            if (com.sce.database.DatabaseManager.USES_POSTGRES) {
+                System.out.println("[Main] Database: Postgres (data is kept across restarts).");
+            } else if (com.sce.engine.Sandbox.ENABLED) {
                 java.nio.file.Files.setPosixFilePermissions(
                         java.nio.file.Path.of(com.sce.database.DatabaseManager.DATABASE_PATH),
                         java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));

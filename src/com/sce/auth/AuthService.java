@@ -22,7 +22,9 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,6 +38,9 @@ public class AuthService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static volatile boolean schemaReady;
+
+    /** token hash -> {user id, time until which the database need not be asked again} */
+    private static final Map<String, Map.Entry<String, Long>> RECENT = new ConcurrentHashMap<>();
 
     private static Connection open() throws SQLException {
         if (!schemaReady) {
@@ -61,7 +66,7 @@ public class AuthService {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
         String id = UUID.randomUUID().toString();
-        int added = update("INSERT OR IGNORE INTO users (id, username, password_hash, salt) VALUES (?, ?, ?, ?)",
+        int added = update("INSERT INTO users (id, username, password_hash, salt) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
                 id, name, hash(password, salt), Base64.getEncoder().encodeToString(salt));
         if (added == 0) {
             throw new IllegalArgumentException("That username is already taken.");
@@ -102,7 +107,7 @@ public class AuthService {
             String email = field(body, "email");
             // "." and "@" are not allowed in password usernames, so these can never collide with them.
             String name = email != null ? email : "google." + sub;
-            update("INSERT OR IGNORE INTO users (id, username, google_sub) VALUES (?, ?, ?)", id, name, sub);
+            update("INSERT INTO users (id, username, google_sub) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", id, name, sub);
             user = row("SELECT id FROM users WHERE google_sub = ?", 1, sub);
         }
         if (user == null) {
@@ -117,10 +122,19 @@ public class AuthService {
         if (token == null) {
             return null;
         }
+        String key = sha256(token);
+        Map.Entry<String, Long> recent = RECENT.get(key);
+        if (recent != null && recent.getValue() > System.currentTimeMillis()) {
+            return recent.getKey();
+        }
         try {
             String[] found = row("SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?", 1,
-                    sha256(token), String.valueOf(Instant.now().getEpochSecond()));
-            return found == null ? null : found[0];
+                    key, String.valueOf(Instant.now().getEpochSecond()));
+            if (found == null) {
+                return null;
+            }
+            RECENT.put(key, Map.entry(found[0], System.currentTimeMillis() + 60_000));
+            return found[0];
         } catch (SQLException e) {
             System.err.println("[AuthService] Session lookup failed: " + e.getMessage());
             return null;
@@ -135,6 +149,7 @@ public class AuthService {
     public void logout(String header) throws SQLException {
         String token = token(header);
         if (token != null) {
+            RECENT.remove(sha256(token));
             update("DELETE FROM sessions WHERE token_hash = ?", sha256(token));
         }
     }

@@ -102,6 +102,11 @@ public class EvaluationRepository {
      *                                     reports as a constraint-
      *                                     violation SQLException.
      */
+    /** Postgres cannot store the NUL character, which a program may print. */
+    private static String noNul(String text) {
+        return text.replace("\0", "");
+    }
+
     public void save(EvaluationRecord record) throws SQLException {
         save(record, null);
     }
@@ -118,14 +123,14 @@ public class EvaluationRepository {
 
             statement.setString(1, record.getEvaluationId());
             statement.setString(2, record.getTimestamp().toString());
-            statement.setString(3, record.getClassName());
-            statement.setString(4, record.getSourceCode());
+            statement.setString(3, noNul(record.getClassName()));
+            statement.setString(4, noNul(record.getSourceCode()));
             statement.setString(5, record.getStatus().name());
             statement.setInt(6, record.getExitCode());
-            statement.setString(7, record.getStdout());
-            statement.setString(8, record.getStderr());
-            statement.setString(9, record.getAiHint());
-            statement.setString(10, record.getAiSuggestedFix());
+            statement.setString(7, noNul(record.getStdout()));
+            statement.setString(8, noNul(record.getStderr()));
+            statement.setString(9, noNul(record.getAiHint()));
+            statement.setString(10, noNul(record.getAiSuggestedFix()));
             statement.setString(11, record.getAiRequestStatus().name());
             statement.setLong(12, record.getDurationMillis());
             statement.setString(13, userId);
