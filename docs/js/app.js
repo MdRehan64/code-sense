@@ -8,7 +8,7 @@ const CONFIG = {
   // Local files and localhost use your own server; the published site uses Render.
   API_BASE: ["", "localhost", "127.0.0.1"].includes(location.hostname)
     ? "http://localhost:8080/api"
-    : "https://code-sense-pceq.onrender.com/api",
+    : " https://code-sense-imsc.onrender.com/api",
   HEALTH_POLL_MS: 15000,
   HISTORY_LIMIT: 20,
   ANALYTICS_LIMIT: 10000,
