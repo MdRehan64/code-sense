@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSense — AI-Powered Code Evaluation</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("codesense.theme") || "dark"; }
+    catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <polyline points="16 6 22 12 16 18"></polyline>
+        </svg>
+      </span>
+      <span class="brand-name">CodeSense</span>
+      <span class="brand-sub">AI Code Evaluator</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Main sections">
+      <button class="tab active" role="tab" aria-selected="true" data-view="evaluate">Evaluate</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="history">History</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="analytics">Analytics</button>
+      <span class="tab-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <div class="top-actions">
+      <button class="ghost-btn" id="themeBtn" type="button">Light theme</button>
+      <span class="user-name" id="userName" hidden></span>
+      <button class="ghost-btn" id="authBtn" type="button">Log in</button>
+      <div class="conn-status" id="connStatus" aria-live="polite">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">Checking…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ===================== EVALUATE VIEW ===================== -->
+    <section class="view active" id="view-evaluate" aria-labelledby="evaluate-heading">
+      <div class="view-inner evaluate-grid">
+
+        <div class="panel editor-panel reveal">
+          <div class="panel-head">
+            <div class="field-inline">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <label for="classNameInput">Class</label>
+              <input id="classNameInput" type="text" class="class-input" value="Main" spellcheck="false" autocomplete="off" />
+              <span class="suffix">.java</span>
+            </div>
+            <div class="head-actions">
+              <button class="ghost-btn" id="resetExampleBtn" type="button" title="Load example">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+                Reset example
+              </button>
+              <button class="primary-btn" id="evaluateBtn" type="button">
+                <span class="btn-icon" id="evaluateBtnIcon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </span>
+                <span id="evaluateBtnLabel">Evaluate</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-shell">
+            <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+            <div class="code-wrap">
+              <pre class="code-highlight" aria-hidden="true"><code id="highlight"></code></pre>
+              <textarea id="codeEditor" class="code-editor" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Java source code editor"></textarea>
+            </div>
+          </div>
+
+          <div class="editor-footer">
+            <span id="editorMeta">1 line</span>
+            <span id="cursorPos">Ln 1, Col 1</span>
+          </div>
+        </div>
+
+        <div class="panel result-panel reveal" id="resultPanel">
+          <div class="panel-head">
+            <h2 id="evaluate-heading">Result</h2>
+            <span class="duration-chip" id="durationChip" hidden></span>
+          </div>
+
+          <div class="result-body" id="resultBody">
+            <div class="empty-state" id="resultEmpty">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+              <p>Write some Java and hit <strong>Evaluate</strong>.<br />Your result will appear right here.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== HISTORY VIEW ===================== -->
+    <section class="view" id="view-history" aria-labelledby="history-heading">
+      <div class="view-inner history-grid">
+
+        <div class="panel list-panel reveal">
+          <div class="panel-head">
+            <h2 id="history-heading">Recent Evaluations</h2>
+            <button class="ghost-btn" id="refreshHistoryBtn" type="button" title="Refresh">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+          <ul class="history-list" id="historyList" aria-live="polite"></ul>
+        </div>
+
+        <div class="panel detail-panel reveal" id="historyDetailPanel">
+          <div class="panel-head">
+            <h2>Details</h2>
+            <span class="duration-chip" id="historyDurationChip" hidden></span>
+          </div>
+          <div class="result-body" id="historyDetailBody">
+            <div class="empty-state">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M21 21l-3.8-3.8"></path>
+              </svg>
+              <p>Select an evaluation on the left<br />to view its full details.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel month-panel reveal">
+          <div class="panel-head">
+            <h2>Monthly Activity</h2>
+            <div class="month-nav">
+              <button class="ghost-btn" id="prevMonthBtn" type="button" aria-label="Previous month">&#8249;</button>
+              <span id="monthLabel"></span>
+              <button class="ghost-btn" id="nextMonthBtn" type="button" aria-label="Next month">&#8250;</button>
+            </div>
+          </div>
+          <p class="month-summary" id="monthSummary" aria-live="polite"></p>
+          <div class="month-scroll">
+            <table class="month-table">
+              <thead>
+                <tr><th>Date</th><th>Code Run</th><th>Runs</th><th>Programming Time</th></tr>
+              </thead>
+              <tbody id="monthBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== ANALYTICS VIEW ===================== -->
+    <section class="view" id="view-analytics" aria-labelledby="analytics-heading">
+      <div class="view-inner analytics-grid">
+
+        <div class="panel stat-card reveal" style="--d:0">
+          <span class="stat-label">Total Evaluations</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="panel stat-card reveal" style="--d:1">
+          <span class="stat-label">Success Rate</span>
+          <span class="stat-value" id="statSuccessRate">0%</span>
+        </div>
+        <div class="panel stat-card reveal" style="--d:2">
+          <span class="stat-label">Avg. Duration</span>
+          <span class="stat-value" id="statAvgDuration">0 ms</span>
+        </div>
+        <div class="panel stat-card reveal" style="--d:3">
+          <span class="stat-label">AI Availability</span>
+          <span class="stat-value" id="statAiAvail">—</span>
+        </div>
+
+        <div class="panel dist-panel reveal" style="--d:4">
+          <div class="panel-head">
+            <h2>Status Distribution</h2>
+          </div>
+          <div class="bar-chart" id="statusBars"></div>
+        </div>
+
+        <div class="panel ai-panel reveal" style="--d:5">
+          <div class="panel-head">
+            <h2>AI Diagnostics Usage</h2>
+          </div>
+          <div class="ai-share"><strong id="aiShare">0%</strong><span id="aiShareNote"></span></div>
+          <div class="ai-stack" id="aiStack"></div>
+          <ul class="legend" id="aiLegend"></ul>
+        </div>
+
+        <div class="analytics-empty" id="analyticsEmpty" hidden>
+          <p>No evaluations yet — run one from the Evaluate tab to see analytics come to life.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <dialog id="authDialog" class="auth-dialog">
+    <form id="authForm" method="dialog">
+      <h2 id="authTitle">Log in</h2>
+      <label>Username <input id="authUser" class="class-input" autocomplete="username" required minlength="3" maxlength="30" /></label>
+      <label>Password <input id="authPass" class="class-input" type="password" autocomplete="current-password" required minlength="8" maxlength="200" /></label>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="primary-btn" id="authSubmit" type="submit">Log in</button>
+      <div id="googleBtn"></div>
+      <button class="ghost-btn" id="authSwitch" type="button">New here? Create an account</button>
+      <button class="ghost-btn" id="authClose" type="button">Continue as guest</button>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="assertive"></div>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
