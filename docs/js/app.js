@@ -40,6 +40,7 @@ const dom = {
   views: {
     evaluate: document.getElementById("view-evaluate"),
     history: document.getElementById("view-history"),
+    journey: document.getElementById("view-journey"),
     analytics: document.getElementById("view-analytics"),
   },
   connDot: document.getElementById("connDot"),
@@ -739,6 +740,16 @@ async function runEvaluation() {
   }
 }
 
+/* ---------------- Learn menu ---------------- */
+function setLearnMenu(open) {
+  document.getElementById("learnMenu").hidden = !open;
+  document.getElementById("learnBtn").setAttribute("aria-expanded", String(open));
+}
+document.getElementById("learnBtn").addEventListener("click", () => setLearnMenu(document.getElementById("learnMenu").hidden));
+/* a click outside, on a language, or Escape closes the menu */
+document.addEventListener("click", (e) => { if (!e.target.closest("#learnBtn")) setLearnMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setLearnMenu(false); });
+
 /* ---------------- Navigation ---------------- */
 function moveIndicator() {
   const activeTab = [...dom.tabs].find(t => t.dataset.view === state.view);
@@ -760,6 +771,7 @@ function switchView(viewName) {
   moveIndicator();
 
   if (viewName === "history") loadHistory();
+  if (viewName === "journey") loadMonth();
   if (viewName === "analytics") loadAnalytics();
 }
 
@@ -797,7 +809,6 @@ function sessionChanged() {
   dom.historyDetailBody.innerHTML = `<div class="empty-state"><p>Select an evaluation to view its details.</p></div>`;
   dom.historyDurationChip.hidden = true;
   switchView(state.view);
-  if (state.view === "history") loadMonth();
 }
 
 function setAuthMode(register) {
@@ -883,7 +894,6 @@ function init() {
   dom.tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       switchView(tab.dataset.view);
-      if (tab.dataset.view === "history") loadMonth();
     });
   });
   window.addEventListener("resize", moveIndicator);
@@ -908,13 +918,15 @@ function init() {
 
   dom.resetExampleBtn.addEventListener("click", loadExample);
   dom.evaluateBtn.addEventListener("click", runEvaluation);
-  dom.refreshHistoryBtn.addEventListener("click", () => { loadHistory(); loadMonth(); });
+  dom.refreshHistoryBtn.addEventListener("click", loadHistory);
 
   dom.prevMonthBtn.addEventListener("click", () => changeMonth(-1));
   dom.nextMonthBtn.addEventListener("click", () => changeMonth(1));
   dom.monthBody.addEventListener("click", (e) => {
     const chip = e.target.closest(".run-chip");
     if (!chip) return;
+    // details live on the History tab
+    switchView("history");
     selectHistoryItem(chip.dataset.id);
     document.getElementById("historyDetailPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });

@@ -28,12 +28,24 @@
       <span class="brand-sub">AI Code Evaluator</span>
     </div>
 
+    <div class="nav-group">
     <nav class="tabs" role="tablist" aria-label="Main sections">
       <button class="tab active" role="tab" aria-selected="true" data-view="evaluate">Evaluate</button>
       <button class="tab" role="tab" aria-selected="false" data-view="history">History</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="journey">Code Journey</button>
       <button class="tab" role="tab" aria-selected="false" data-view="analytics">Analytics</button>
       <span class="tab-indicator" aria-hidden="true"></span>
     </nav>
+    <div class="learn">
+      <button class="learn-btn" id="learnBtn" type="button" aria-expanded="false" aria-controls="learnMenu">Learn <span class="learn-arrow" aria-hidden="true"></span></button>
+      <ul class="learn-menu" id="learnMenu" hidden>
+        <li><a href="https://www.w3schools.com/java/default.asp" target="_blank" rel="noopener noreferrer">Java</a></li>
+        <li><a href="https://www.w3schools.com/python/default.asp" target="_blank" rel="noopener noreferrer">Python</a></li>
+        <li><a href="https://www.w3schools.com/cpp/default.asp" target="_blank" rel="noopener noreferrer">C++</a></li>
+        <li><a href="https://www.w3schools.com/c/index.php" target="_blank" rel="noopener noreferrer">C</a></li>
+      </ul>
+    </div>
+    </div>
 
     <div class="top-actions">
       <button class="ghost-btn" id="themeBtn" type="button">Light theme</button>
@@ -150,9 +162,16 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ===================== CODE JOURNEY VIEW ===================== -->
+    <section class="view" id="view-journey" aria-label="Code Journey">
+      <div class="view-inner journey-grid">
+
         <div class="panel month-panel reveal">
           <div class="panel-head">
-            <h2>Monthly Activity</h2>
+            <h2>Code Journey</h2>
             <div class="month-nav">
               <button class="ghost-btn" id="prevMonthBtn" type="button" aria-label="Previous month">&#8249;</button>
               <span id="monthLabel"></span>

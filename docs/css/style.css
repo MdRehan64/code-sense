@@ -202,3 +202,22 @@ button, input { font-family: inherit; }
 .console { min-height: 240px; max-height: 420px; overflow: auto; padding: 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); font: 13px/20px var(--font-mono); white-space: pre-wrap; word-break: break-word; cursor: text; }
 .console:focus-within { border-color: var(--amber); }
 .console input { border: 0; outline: 0; padding: 0; background: transparent; color: var(--teal); caret-color: var(--text-primary); font: inherit; width: 24ch; max-width: 100%; }
+
+/* Code Journey tab and Learn menu */
+.journey-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tab { white-space: nowrap; }
+.nav-group { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.learn { position: relative; }
+.learn-btn { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); padding: 9px 16px; font: 500 12px var(--font-sans); color: var(--text-secondary); cursor: pointer; }
+.learn-btn:hover, .learn-btn[aria-expanded="true"] { color: var(--amber-text); background: var(--elevated); }
+.learn-arrow { width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.learn-btn[aria-expanded="true"] .learn-arrow { transform: translateY(1px) rotate(225deg); }
+.learn-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 160px; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 12px 32px rgb(0 0 0 / .35); }
+.learn-menu[hidden] { display: none; }
+.learn-menu a { display: block; padding: 8px 12px; border-radius: 6px; color: var(--text-primary); text-decoration: none; font-size: 13px; }
+.learn-menu a:hover { background: var(--hover); color: var(--amber-text); }
+@media (max-width: 520px) {
+  .nav-group { flex-direction: column; }
+  .tab { padding-inline: 10px; }
+  .learn-menu { right: auto; left: 50%; transform: translateX(-50%); }
+}
