@@ -235,18 +235,22 @@ img, svg { max-width: 100%; }
 
 /* phones */
 @media (max-width: 640px) {
-  .topbar { grid-template-areas: "brand learn actions" "nav nav nav"; grid-template-columns: auto 1fr auto; column-gap: 8px; padding: 8px 10px; }
-  .nav-group { display: contents; }
-  .learn { grid-area: learn; justify-self: end; }
-  .tabs { grid-area: nav; justify-content: space-between; min-width: 0; }
-  .tab { flex: 1 1 auto; padding-inline: 4px; }
+  .topbar { column-gap: 8px; padding: 8px 8px; }
+  .nav-group { gap: 4px; min-width: 0; justify-content: stretch; }
+  .tabs { flex: 1; justify-content: space-between; min-width: 0; gap: 0; }
+  .tab { flex: 1 1 auto; padding-inline: 3px; font-size: 11px; }
+  .learn { flex: none; }
+  .learn-btn { gap: 6px; font-size: 11px; }
+  .learn-menu { right: 0; }
+  .top-actions { justify-content: flex-end; }
   .brand { gap: 8px; }
   .top-actions { gap: 6px; }
-  .user-name, #connText { display: none; }
+  #connText { display: none; }
+  .user-name { min-width: 0; max-width: 30vw; }
   .conn-status { padding: 0; border: 0; background: none; }
   #themeBtn { font-size: 0; min-width: 34px; justify-content: center; }
   #themeBtn::before { content: "\25D0"; font-size: 16px; }
-  .top-actions .ghost-btn, .learn-btn { padding-inline: 10px; white-space: nowrap; }
+  .top-actions .ghost-btn, .learn-btn { padding-inline: 8px; white-space: nowrap; }
   .view { padding: 8px; }
   .panel-head { padding: 8px 10px; }
   .field-inline, .head-actions { flex-wrap: wrap; }
@@ -262,9 +266,13 @@ img, svg { max-width: 100%; }
   .toast-stack { left: 10px; right: 10px; bottom: 10px; }
   .toast { min-width: 0; }
 }
-@media (max-width: 360px) {
+/* make room for the signed-in name */
+@media (max-width: 440px) {
   .brand-name { display: none; }
-  .tab { font-size: 11px; padding-inline: 2px; }
+}
+@media (max-width: 340px) {
+  .tab, .learn-btn { font-size: 10px; padding-inline: 2px; }
+  .learn-btn { padding-inline: 6px; }
 }
 
 /* a phone held sideways: keep the screen for the code, not the header */
