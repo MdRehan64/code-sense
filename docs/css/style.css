@@ -175,7 +175,6 @@ button, input { font-family: inherit; }
   .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .topbar { grid-template-columns: 1fr; justify-items: center; }
   .view { padding: 12px; }
   .brand-sub, .window-dots { display: none; }
 }
@@ -216,8 +215,71 @@ button, input { font-family: inherit; }
 .learn-menu[hidden] { display: none; }
 .learn-menu a { display: block; padding: 8px 12px; border-radius: 6px; color: var(--text-primary); text-decoration: none; font-size: 13px; }
 .learn-menu a:hover { background: var(--hover); color: var(--amber-text); }
-@media (max-width: 520px) {
-  .nav-group { flex-direction: column; }
-  .tab { padding-inline: 10px; }
-  .learn-menu { right: auto; left: 50%; transform: translateX(-50%); }
+
+/* ---------- Every screen size ---------- */
+img, svg { max-width: 100%; }
+.panel { min-width: 0; }
+
+/* wide monitors */
+@media (min-width: 1700px) {
+  .view { max-width: 1640px; }
 }
+
+/* tablets and small laptops: tabs get their own row */
+@media (max-width: 1200px) {
+  .topbar { grid-template-columns: auto 1fr; grid-template-areas: "brand actions" "nav nav"; row-gap: 8px; }
+  .brand { grid-area: brand; }
+  .top-actions { grid-area: actions; min-width: 0; }
+  .nav-group { grid-area: nav; }
+}
+
+/* phones */
+@media (max-width: 640px) {
+  .topbar { grid-template-areas: "brand learn actions" "nav nav nav"; grid-template-columns: auto 1fr auto; column-gap: 8px; padding: 8px 10px; }
+  .nav-group { display: contents; }
+  .learn { grid-area: learn; justify-self: end; }
+  .tabs { grid-area: nav; justify-content: space-between; min-width: 0; }
+  .tab { flex: 1 1 auto; padding-inline: 4px; }
+  .brand { gap: 8px; }
+  .top-actions { gap: 6px; }
+  .user-name, #connText { display: none; }
+  .conn-status { padding: 0; border: 0; background: none; }
+  #themeBtn { font-size: 0; min-width: 34px; justify-content: center; }
+  #themeBtn::before { content: "\25D0"; font-size: 16px; }
+  .top-actions .ghost-btn, .learn-btn { padding-inline: 10px; white-space: nowrap; }
+  .view { padding: 8px; }
+  .panel-head { padding: 8px 10px; }
+  .field-inline, .head-actions { flex-wrap: wrap; }
+  .head-actions { width: 100%; }
+  .head-actions button { flex: 1; justify-content: center; }
+  .class-input { width: 108px; }
+  .editor-shell { height: 55vh; min-height: 280px; max-height: 480px; }
+  .line-numbers { min-width: 34px; padding-inline: 6px; }
+  .result-body { padding: 10px; }
+  .history-list { max-height: 320px; }
+  .month-table th, .month-table td { padding-inline: 6px; }
+  .month-table th:nth-child(n+3), .month-table td:nth-child(n+3) { white-space: normal; }
+  .toast-stack { left: 10px; right: 10px; bottom: 10px; }
+  .toast { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .brand-name { display: none; }
+  .tab { font-size: 11px; padding-inline: 2px; }
+}
+
+/* a phone held sideways: keep the screen for the code, not the header */
+@media (max-height: 500px) {
+  .topbar { position: relative; }
+  .editor-shell { height: 75vh; min-height: 200px; max-height: none; }
+}
+
+/* touch screens: larger targets, and 16px text so iPhones do not zoom in on focus */
+@media (pointer: coarse) {
+  .tab, .ghost-btn, .primary-btn, .learn-btn { min-height: 40px; }
+  .learn-menu a { padding-block: 11px; }
+  .class-input, .console, .console input { font-size: 16px; }
+  .line-numbers, .code-editor, .code-highlight { font-size: 16px; line-height: 24px; }
+}
+
+/* keeps a revealed panel clear of the sticky header */
+#resultPanel, #historyDetailPanel { scroll-margin-top: 120px; }

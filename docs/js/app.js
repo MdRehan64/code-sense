@@ -426,7 +426,15 @@ function renderHistoryList(items) {
   });
 }
 
+/* On narrow screens the panels are stacked, so bring the one that just changed into view. */
+function revealOnSmallScreen(element) {
+  if (window.matchMedia("(max-width: 1024px)").matches) {
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 async function selectHistoryItem(id) {
+  revealOnSmallScreen(document.getElementById("historyDetailPanel"));
   state.selectedHistoryId = id;
   renderHistoryList(state.historyItems);
   renderSkeleton(dom.historyDetailBody);
@@ -724,6 +732,7 @@ async function runEvaluation() {
   dom.durationChip.hidden = true;
 
   try {
+    revealOnSmallScreen(document.getElementById("resultPanel"));
     const record = await runInConsole(className, sourceCode);
     if (record.className && dom.languageSelect.value === "java") dom.classNameInput.value = record.className;
     renderEvaluateResult(record);
@@ -928,7 +937,6 @@ function init() {
     // details live on the History tab
     switchView("history");
     selectHistoryItem(chip.dataset.id);
-    document.getElementById("historyDetailPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
   ["keydown", "input", "pointerdown"].forEach((type) => {
     dom.codeEditor.addEventListener(type, trackActivity);
