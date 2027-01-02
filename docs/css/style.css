@@ -202,7 +202,7 @@ button, input { font-family: inherit; }
 .console:focus-within { border-color: var(--amber); }
 .console input { border: 0; outline: 0; padding: 0; background: transparent; color: var(--teal); caret-color: var(--text-primary); font: inherit; width: 24ch; max-width: 100%; }
 
-/* Code Journey tab and Learn menu */
+/* Code Streak tab and Learn menu */
 .journey-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .tab { white-space: nowrap; }
 .nav-group { display: flex; justify-content: center; align-items: center; gap: 8px; }

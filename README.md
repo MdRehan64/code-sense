@@ -9,7 +9,7 @@ An AI-assisted online code evaluator. Write Java, C, C++ or Python in the browse
 - **AI Diagnostic:** on a compile error, runtime error or timeout, Gemini explains the cause and suggests a direction. It does not rewrite your code.
 - **Accounts:** sign up and log in (Google sign-in is optional). Each user sees only their own history.
 - **History:** past runs with source code and output.
-- **Code Journey:** a monthly table of what you ran each day and your programming time.
+- **Code Streak:** a monthly table of what you ran each day and your programming time.
 - **Analytics:** success rate, status distribution and AI usage.
 - **Learn menu:** links to tutorials for each language.
 - **Responsive design** for phones, tablets and desktops, with light and dark themes.
